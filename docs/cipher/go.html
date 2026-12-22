@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#14181f">
-<title>CipherFlute v1.2</title>
+<title>CipherFlute v1.3</title>
 <style>
   /* The simplest decoding page: open, play the flutes, and the page opens the link.
      For a carrier whose link is fixed (a business card). index.html is the general one. */
@@ -33,11 +33,15 @@
   #diag { margin-top:10px; font-size:.72rem; color:var(--mute); font-family:ui-monospace,Menlo,monospace; min-height:1.2em; word-break:break-all; }
   .note { margin-top:28px; font-size:.75rem; color:var(--mute); line-height:1.6; }
   .note a { color:var(--mute); }
+  /* v1.3: how to blow, for the name card (shown only with guide=nc5 in the link) */
+  #guide { display:none; margin:0 auto 18px; }
+  #guide img { width:100%; max-width:360px; height:auto; border-radius:10px; display:block; margin:0 auto; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>CipherFlute</h1>
+  <div id="guide"><img src="img/namecard_v5_blow.gif?v=1" alt="名刺笛の吹き方：手前の縁に並ぶ吹き込み口を、左の笛から右の笛へ順に吹く / How to play the name card: blow into the openings on the near edge, from the leftmost flute to the rightmost"></div>
   <div id="ring">♪</div>
   <div id="say">準備しています…</div>
   <div id="sayEn">Getting ready…</div>
@@ -48,7 +52,7 @@
   <div><button id="againBtn" style="display:none">やり直す / Start over</button></div>
   <p class="note">笛を端から順に、続けて吹いてください。どちらの端から吹いてもかまいません。息は切らなくてかまいません。<br>
      Play the flutes one by one from either end. You need not pause between them.<br>
-     <a href="https://github.com/qurihara/cipherflute">CipherFlute</a> · v1.2</p>
+     <a href="https://github.com/qurihara/cipherflute">CipherFlute</a> · v1.3</p>
 </div>
 <script src="cipher_codec.js?v=17"></script>
 <script src="silence_segmenter.js?v=17"></script>
@@ -70,6 +74,9 @@
   const search = new URLSearchParams(location.search);
   const q = k => frag.has(k) ? frag.get(k) : search.get(k);
   const gotoEnc = (q("goto_enc") || "").trim();
+  /* v1.3: an animation of how to blow the carrier. Only the name card v5 has one (guide=nc5). */
+  const GUIDES = { nc5: true };
+  if (GUIDES[q("guide")]) el("guide").style.display = "block";
   const pack = (q("c") || "").trim();
   const noteRe = /^[A-Ga-g][#b]?-?\d+$/;
   const over = {};
@@ -164,6 +171,7 @@
   function success(url) {
     st.done = true;
     el("ring").className = "win"; el("ring").textContent = "✓";
+    el("guide").style.display = "none";
     say("win"); el("againBtn").style.display = "none";
     const a = el("go"); a.href = url; a.textContent = "開く / Open: " + url; a.style.display = "block";
     chime();
